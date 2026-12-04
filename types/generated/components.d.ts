@@ -65,6 +65,28 @@ export interface BusinessSocialLink extends Struct.ComponentSchema {
   };
 }
 
+export interface InitiativePartner extends Struct.ComponentSchema {
+  collectionName: 'components_initiative_partners';
+  info: {
+    description: 'Aliado que respalda una iniciativa (ayuntamiento, c\u00E1mara de comercio, oficina de turismo...)';
+    displayName: 'Aliado';
+    icon: 'handHeart';
+  };
+  attributes: {
+    logo: Schema.Attribute.Media<'images'>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    role: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    url: Schema.Attribute.String;
+  };
+}
+
 export interface SharedAddress extends Struct.ComponentSchema {
   collectionName: 'components_shared_addresses';
   info: {
@@ -158,6 +180,7 @@ declare module '@strapi/strapi' {
       'business.phone': BusinessPhone;
       'business.response': BusinessResponse;
       'business.social-link': BusinessSocialLink;
+      'initiative.partner': InitiativePartner;
       'shared.address': SharedAddress;
       'shared.geo': SharedGeo;
       'shared.seo': SharedSeo;

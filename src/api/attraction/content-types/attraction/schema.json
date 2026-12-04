@@ -1,0 +1,81 @@
+{
+  "kind": "collectionType",
+  "collectionName": "attractions",
+  "info": {
+    "singularName": "attraction",
+    "pluralName": "attractions",
+    "displayName": "Atractivo turístico",
+    "description": "Lugares que no son negocio: zonas arqueológicas, presas, miradores, templos. Se captura SOLO desde el panel admin."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "minLength": 2,
+      "maxLength": 150
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "description": {
+      "type": "richtext",
+      "maxLength": 10000
+    },
+    "photos": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "city": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::city.city"
+    },
+    "initiatives": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::initiative.initiative",
+      "description": "Unidireccional a propósito: una inversa en initiative permitiría ?populate=attractions y mostraría atractivos en borrador."
+    },
+    "geo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.geo"
+    },
+    "addressText": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Cómo llegar / dirección en texto libre. No se usa shared.address porque exige calle y una presa no tiene."
+    },
+    "mapEmbedUrl": {
+      "type": "text",
+      "description": "URL de embed de Google Maps (iframe src)"
+    },
+    "externalUrl": {
+      "type": "string",
+      "regex": "^https?:\\/\\/[^\\s]+\\.[^\\s]+$"
+    },
+    "attractionStatus": {
+      "type": "enumeration",
+      "enum": ["draft", "published"],
+      "default": "draft",
+      "required": true
+    },
+    "featuredOrder": {
+      "type": "integer",
+      "min": 1,
+      "description": "Posición manual: 1 = primero"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "kind": "collectionType",
+  "collectionName": "initiative_memberships",
+  "info": {
+    "singularName": "initiative-membership",
+    "pluralName": "initiative-memberships",
+    "displayName": "Adhesión a iniciativa",
+    "description": "Un negocio dentro de una iniciativa. El dueño la solicita desde Mis negocios (nace pending) o el admin inscribe un negocio sin dueño registrando el aval. Una sola por negocio + iniciativa."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "business": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::business.business",
+      "inversedBy": "initiativeMemberships"
+    },
+    "initiative": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::initiative.initiative"
+    },
+    "membershipStatus": {
+      "type": "enumeration",
+      "enum": ["pending", "active", "rejected", "withdrawn"],
+      "default": "pending",
+      "required": true
+    },
+    "termsVersionAccepted": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "termsHashAccepted": {
+      "type": "string",
+      "maxLength": 64,
+      "private": true
+    },
+    "acceptedAt": {
+      "type": "datetime"
+    },
+    "acceptedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "private": true,
+      "description": "Usuario que aceptó los términos. Vacío si la inscribió el admin."
+    },
+    "enrollmentSource": {
+      "type": "enumeration",
+      "enum": ["owner", "admin"],
+      "default": "admin",
+      "required": true,
+      "description": "owner = la pidió el dueño desde Mis negocios; admin = inscrita desde el panel (exige método y fecha del aval)"
+    },
+    "consentMethod": {
+      "type": "enumeration",
+      "enum": ["whatsapp", "llamada", "presencial", "papel"],
+      "private": true,
+      "description": "Cómo dio el negocio su aval. Obligatorio si la inscribe el admin."
+    },
+    "consentAt": {
+      "type": "datetime",
+      "private": true,
+      "description": "Cuándo dio el aval. Obligatorio si la inscribe el admin."
+    },
+    "consentContact": {
+      "type": "string",
+      "maxLength": 120,
+      "private": true,
+      "description": "Quién dio el aval (nombre y/o teléfono)"
+    },
+    "consentNotes": {
+      "type": "text",
+      "maxLength": 1000,
+      "private": true
+    },
+    "consentFile": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images", "files"],
+      "private": true,
+      "description": "Captura del WhatsApp, foto del papel firmado..."
+    },
+    "uniqueKey": {
+      "type": "string",
+      "maxLength": 40,
+      "private": true,
+      "description": "<businessId>:<initiativeId>. Lo llena el sistema; tiene índice UNIQUE en la base para que no haya dos adhesiones del mismo negocio a la misma iniciativa."
+    },
+    "reviewedAt": {
+      "type": "datetime"
+    },
+    "reviewNote": {
+      "type": "text",
+      "maxLength": 500,
+      "description": "Motivo del rechazo. Lo ve el dueño y le llega por correo."
+    },
+    "withdrawnAt": {
+      "type": "datetime"
+    }
+  }
+}

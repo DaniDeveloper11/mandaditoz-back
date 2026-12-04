@@ -440,6 +440,72 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiAttractionAttraction extends Struct.CollectionTypeSchema {
+  collectionName: 'attractions';
+  info: {
+    description: 'Lugares que no son negocio: zonas arqueol\u00F3gicas, presas, miradores, templos. Se captura SOLO desde el panel admin.';
+    displayName: 'Atractivo tur\u00EDstico';
+    pluralName: 'attractions';
+    singularName: 'attraction';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    addressText: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
+    attractionStatus: Schema.Attribute.Enumeration<['draft', 'published']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'draft'>;
+    city: Schema.Attribute.Relation<'manyToOne', 'api::city.city'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.RichText &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 10000;
+      }>;
+    externalUrl: Schema.Attribute.String;
+    featuredOrder: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    geo: Schema.Attribute.Component<'shared.geo', false>;
+    initiatives: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::initiative.initiative'
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::attraction.attraction'
+    > &
+      Schema.Attribute.Private;
+    mapEmbedUrl: Schema.Attribute.Text;
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 150;
+        minLength: 2;
+      }>;
+    photos: Schema.Attribute.Media<'images', true>;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
+    summary: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiBusinessEventBusinessEvent
   extends Struct.CollectionTypeSchema {
   collectionName: 'business_events';
@@ -467,6 +533,10 @@ export interface ApiBusinessEventBusinessEvent
     publishedAt: Schema.Attribute.DateTime;
     sessionId: Schema.Attribute.String &
       Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 64;
+      }>;
+    source: Schema.Attribute.String &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 64;
       }>;
@@ -628,6 +698,11 @@ export interface ApiBusinessBusiness extends Struct.CollectionTypeSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 500;
       }>;
+    initiativeMemberships: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::initiative-membership.initiative-membership'
+    > &
+      Schema.Attribute.Private;
     isFeatured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     isMobile: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     isVerified: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -1014,6 +1089,11 @@ export interface ApiCityCity extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    initiatives: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::initiative.initiative'
+    > &
+      Schema.Attribute.Private;
     isActive: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::city.city'> &
@@ -1158,6 +1238,156 @@ export interface ApiContactMessageContactMessage
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 300;
       }>;
+  };
+}
+
+export interface ApiInitiativeMembershipInitiativeMembership
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'initiative_memberships';
+  info: {
+    description: 'Un negocio dentro de una iniciativa. El due\u00F1o la solicita desde Mis negocios (nace pending) o el admin inscribe un negocio sin due\u00F1o registrando el aval. Una sola por negocio + iniciativa.';
+    displayName: 'Adhesi\u00F3n a iniciativa';
+    pluralName: 'initiative-memberships';
+    singularName: 'initiative-membership';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    acceptedAt: Schema.Attribute.DateTime;
+    acceptedBy: Schema.Attribute.Relation<
+      'manyToOne',
+      'plugin::users-permissions.user'
+    > &
+      Schema.Attribute.Private;
+    business: Schema.Attribute.Relation<'manyToOne', 'api::business.business'>;
+    consentAt: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    consentContact: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    consentFile: Schema.Attribute.Media<'images' | 'files'> &
+      Schema.Attribute.Private;
+    consentMethod: Schema.Attribute.Enumeration<
+      ['whatsapp', 'llamada', 'presencial', 'papel']
+    > &
+      Schema.Attribute.Private;
+    consentNotes: Schema.Attribute.Text &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 1000;
+      }>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    enrollmentSource: Schema.Attribute.Enumeration<['owner', 'admin']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'admin'>;
+    initiative: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::initiative.initiative'
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::initiative-membership.initiative-membership'
+    > &
+      Schema.Attribute.Private;
+    membershipStatus: Schema.Attribute.Enumeration<
+      ['pending', 'active', 'rejected', 'withdrawn']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'pending'>;
+    publishedAt: Schema.Attribute.DateTime;
+    reviewedAt: Schema.Attribute.DateTime;
+    reviewNote: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 500;
+      }>;
+    termsHashAccepted: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 64;
+      }>;
+    termsVersionAccepted: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    uniqueKey: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    withdrawnAt: Schema.Attribute.DateTime;
+  };
+}
+
+export interface ApiInitiativeInitiative extends Struct.CollectionTypeSchema {
+  collectionName: 'initiatives';
+  info: {
+    description: 'Iniciativa de zona (p. ej. Conecta Valles): negocios de varios municipios que aceptan unos t\u00E9rminos y el admin aprueba. Se captura SOLO desde el panel admin.';
+    displayName: 'Iniciativa';
+    pluralName: 'initiatives';
+    singularName: 'initiative';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    cities: Schema.Attribute.Relation<'manyToMany', 'api::city.city'>;
+    coverPhoto: Schema.Attribute.Media<'images'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.RichText &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 10000;
+      }>;
+    initiativeStatus: Schema.Attribute.Enumeration<['draft', 'published']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'draft'>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::initiative.initiative'
+    > &
+      Schema.Attribute.Private;
+    logo: Schema.Attribute.Media<'images'>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+        minLength: 2;
+      }>;
+    partners: Schema.Attribute.Component<'initiative.partner', true>;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
+    tagline: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+      }>;
+    termsHash: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 64;
+      }>;
+    termsText: Schema.Attribute.RichText &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 50000;
+      }>;
+    termsUpdatedAt: Schema.Attribute.DateTime;
+    termsVersion: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
   };
 }
 
@@ -2145,6 +2375,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::attraction.attraction': ApiAttractionAttraction;
       'api::business-event.business-event': ApiBusinessEventBusinessEvent;
       'api::business-hour-exception.business-hour-exception': ApiBusinessHourExceptionBusinessHourException;
       'api::business-hour.business-hour': ApiBusinessHourBusinessHour;
@@ -2154,6 +2385,8 @@ declare module '@strapi/strapi' {
       'api::city.city': ApiCityCity;
       'api::claim.claim': ApiClaimClaim;
       'api::contact-message.contact-message': ApiContactMessageContactMessage;
+      'api::initiative-membership.initiative-membership': ApiInitiativeMembershipInitiativeMembership;
+      'api::initiative.initiative': ApiInitiativeInitiative;
       'api::menu-item.menu-item': ApiMenuItemMenuItem;
       'api::menu-section.menu-section': ApiMenuSectionMenuSection;
       'api::neighborhood.neighborhood': ApiNeighborhoodNeighborhood;

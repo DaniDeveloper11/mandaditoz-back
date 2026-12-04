@@ -70,6 +70,14 @@
       "private": true,
       "description": "Cartelera del municipio. PRIVATE por el mismo motivo que business.events: ?populate=cityPosts se saltaria el filtro de postStatus del controller de city-post. Para leerla: /api/city-posts?filters[city][slug][$eq]=..."
     },
+    "initiatives": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::initiative.initiative",
+      "mappedBy": "cities",
+      "private": true,
+      "description": "Iniciativas de zona que incluyen al municipio. PRIVATE: ?populate=initiatives se saltaría el filtro de initiativeStatus y mostraría borradores. Para leerlas: /api/initiatives."
+    },
     "blogUrl": {
       "type": "string",
       "regex": "^https?://.+",

@@ -42,9 +42,14 @@ module.exports = (config, { strapi }) => {
   const max = Number(config?.max ?? MAX_REQUESTS);
   const windowMs = Number(config?.windowMs ?? WINDOW_MS);
   const name = String(config?.bucket ?? 'default');
+  // `key: 'user'` cuenta por usuario en rutas con sesión (los middlewares de
+  // ruta corren después de la autenticación, así que ctx.state.user ya está).
+  // Sin sesión, o con el default, cuenta por IP.
+  const byUser = config?.key === 'user';
 
   return async (ctx, next) => {
-    const ip = getClientIp(ctx);
+    const userId = byUser ? ctx.state.user?.id : null;
+    const ip = userId ? `user:${userId}` : getClientIp(ctx);
     const now = Date.now();
 
     if (Math.random() < PRUNE_PROBABILITY) prune(now, windowMs);

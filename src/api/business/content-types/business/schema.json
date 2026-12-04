@@ -294,6 +294,14 @@
       "private": true,
       "description": "Eventos y avisos de la cartelera que tienen a este negocio como sede u organizador. No confundir con business-event, que es analitica de trafico. PRIVATE a proposito: ?populate=events esquivaria el controller de city-post, que es el unico que fuerza postStatus=published, y expondria borradores del municipio. Para leerlos desde el front: /api/city-posts?filters[businesses][slug][$eq]=... Sigue visible en el panel admin."
     },
+    "initiativeMemberships": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::initiative-membership.initiative-membership",
+      "mappedBy": "business",
+      "private": true,
+      "description": "Adhesiones a iniciativas (Conecta Valles...). PRIVATE por la misma razón que events: ?populate=initiativeMemberships expondría adhesiones pendientes o rechazadas y el aval. La ficha recibe el campo calculado `initiatives` (solo las activas)."
+    },
     "archivedAt": {
       "type": "datetime",
       "description": "Soft delete: si no es null, el negocio está archivado"

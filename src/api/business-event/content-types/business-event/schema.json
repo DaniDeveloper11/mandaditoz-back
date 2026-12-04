@@ -27,6 +27,11 @@
       "maxLength": 64,
       "private": true
     },
+    "source": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "De dónde llegó la visita o el clic, p. ej. 'initiative:conecta-valles'. Vacío = navegación normal del directorio."
+    },
     "occurredAt": {
       "type": "datetime",
       "required": true,

@@ -2,6 +2,7 @@
 const { factories } = require('@strapi/strapi');
 const { getPublishedLimit } = require('../../../utils/publish-limit');
 const { findBusinessIdsByText, orderBusinessIdsByName } = require('../../../utils/business-search');
+const { publicInitiativesForBusiness } = require('../../../utils/initiatives');
 
 // Campos que solo se tocan desde el panel admin (o los escribe el sistema), ni
 // al crear ni al editar por la API:
@@ -63,7 +64,25 @@ module.exports = factories.createCoreController('api::business.business', ({ str
     return super.create(ctx);
   },
 
+  // La ficha (`[city]/[slug].vue`, `useNegocio.js`) NO usa findOne: pide
+  // `find` con `filters[slug][$eq]`. Solo en ese caso se agrega el campo
+  // calculado `initiatives` (insignias de Conecta Valles y demás): los listados
+  // no pagan la consulta extra. La relación `initiativeMemberships` es privada
+  // y nunca sale; esto devuelve solo adhesiones activas de iniciativas
+  // publicadas en las que el negocio sigue siendo elegible.
   async find(ctx) {
+    const slugFilter = ctx.query.filters?.slug;
+    const isDetail = typeof slugFilter === 'string' || typeof slugFilter?.$eq === 'string';
+    const response = await this.findListing(ctx);
+    if (isDetail && Array.isArray(response?.data)) {
+      for (const entity of response.data) {
+        entity.initiatives = await publicInitiativesForBusiness(strapi, entity.id);
+      }
+    }
+    return response;
+  },
+
+  async findListing(ctx) {
     // Sin sesión: solo publicados. Con sesión: publicados + los borradores
     // propios (antes cualquier autenticado veía los de todos). Va dentro de un
     // $and para que ningún filtro del cliente pueda ampliarlo. Los archivados

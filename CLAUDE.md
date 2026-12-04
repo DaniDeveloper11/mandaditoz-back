@@ -251,6 +251,73 @@ API: `/api/city-posts`. En el panel se llama **Evento o Aviso**.
 
 ---
 
+## Iniciativas de zona (`initiative`, `initiative-membership`, `attraction`)
+
+"Conecta Valles" es la primera: negocios de varios municipios que aceptan unos términos y,
+tras aprobación del admin, aparecen en una página propia junto con atractivos turísticos.
+Se modela genérico; Conecta Valles es solo el primer registro (slug fijo `conecta-valles`,
+que usa la página del front). Tablas en `database/migrations/008-initiatives.sql`.
+Reglas compartidas en `src/utils/initiatives.js`; correos en `src/utils/initiative-emails.js`.
+
+| Content-type | Panel | API | Quién escribe |
+|---|---|---|---|
+| `initiative` | Iniciativa | `GET /api/initiatives`, `/:slug` (o documentId), `/:slug/members`, `/:slug/terms` | Solo el panel |
+| `initiative-membership` | Adhesión a iniciativa | `GET /mine`, `POST /`, `POST /:id/withdraw` | El dueño solicita; el admin aprueba o inscribe |
+| `attraction` | Atractivo turístico | `GET /api/attractions`, `/:slug` | Solo el panel |
+
+- **`initiative` es el cuarto content-type admin-only** (molde `city-post`): `initiativeStatus`
+  forzado a `published` sin condición de sesión, populate fijo. Su slug no puede coincidir con
+  el de un municipio (lifecycle), y `city` rechaza `conecta-valles` y cualquier slug de
+  iniciativa (`src/api/city/content-types/city/lifecycles.js`): `/conecta-valles` es ruta
+  estática del front y le gana a `/[city]`.
+- **Términos versionados solos.** Si el admin edita `termsText`, el lifecycle recalcula
+  `termsHash` (privado), pone `termsUpdatedAt` y, si no cambió `termsVersion`, la genera
+  (`AAAA-MM-DD-hhmm`, con sufijo del hash si choca en el mismo minuto). Cada adhesión guarda
+  versión y hash de lo aceptado.
+- **Una adhesión por negocio + iniciativa.** El lifecycle llena `uniqueKey =
+  "<businessId>:<initiativeId>"` y da un error legible; el candado real es el índice UNIQUE de
+  la migración (dos `POST` simultáneos → uno 201, otro 409). Re-solicitar tras `withdrawn` o
+  `rejected` **reutiliza la fila** (24 h de espera → 429 `REAPPLY_COOLDOWN`).
+- **Inscripción por el admin** (`enrollmentSource = 'admin'`, el default en el panel): exige
+  `consentMethod` y `consentAt` (el aval, todo `private`); el lifecycle llena la versión
+  aceptada con la vigente. Al pasar a `active`/`rejected` se sella `reviewedAt` y se avisa al
+  dueño por correo (con `reviewNote`); sin dueño no se manda nada. El estado previo viaja de
+  `beforeUpdate` a `afterUpdate` en `event.state`.
+- **`POST /api/initiative-memberships`** lee solo `business`, `initiative` (slug, documentId
+  o id) y `termsVersion`. Fuerza `pending`, `owner`, `acceptedBy` = sesión. 403 si el
+  negocio no es suyo o no es elegible (`details.reason`), 400 `TERMS_OUTDATED` si la versión
+  no es la vigente. Si ya hay una pendiente o activa: 409, salvo que haga falta re-aceptar
+  (entonces actualiza la aceptación sin cambiar el estado). Avisa al admin en cada solicitud.
+  Rate limit por usuario (`rate-limit-submit` con `key: 'user'`).
+- **No hay `find`/`findOne` de adhesiones** para ningún rol (no existe router core: 404).
+  Lo que necesita "Mis negocios" sale de `mine`: por negocio, checklist de requisitos y, por
+  iniciativa que cubre su municipio, `eligible`/`reason` y la adhesión con `needsReaccept`
+  (términos cambiaron, o `acceptedBy` ≠ dueño actual: inscrita por admin o negocio reclamado
+  por otro) y `canReapplyAt`.
+- **La elegibilidad se revisa al leer**: `members` y el campo calculado de la ficha exigen
+  `businessStatus = 'published'`, `archivedAt` nulo y municipio dentro de `initiative.cities`.
+  Suspender, archivar o mudar el negocio lo saca solo, sin tocar la adhesión.
+- **Requisitos** (`checkRequirements`, no bloquean): descripción, logo o portada, ≥ 3 fotos
+  aprobadas, horario (`hours` o `hoursText`), teléfono, `geo`.
+- **`/members`** acepta solo `?city=<slug>&category=<slug>&page=&pageSize=`; cualquier
+  `filters[...]` se ignora. Campos del negocio explícitos (nunca `owner`/`outreach*`/
+  `submitter*`). `meta` trae los municipios de la zona y las categorías presentes.
+- **Insignia en la ficha**: la ficha no usa `findOne`, pide `find` con `filters[slug][$eq]`;
+  solo en ese caso `business.find` agrega `initiatives: [{ slug, name, logo }]`.
+- **Inversas privadas**: `business.initiativeMemberships` y `city.initiatives` son
+  `private: true` (mismo motivo que `business.events`). `attraction.city`,
+  `attraction.initiatives`, `membership.initiative` y `membership.acceptedBy` son
+  **unidireccionales**: una inversa en `initiative` permitiría `?populate=attractions` con
+  borradores. El populate de `initiatives` en atractivos se filtra a las publicadas.
+- `attraction` usa `addressText` (texto libre) y no `shared.address`, que exige calle.
+  `geo` (`shared.geo`) es la base del mapa futuro.
+- `business-event.source` (p. ej. `initiative:conecta-valles`) mide lo que llega a cada
+  negocio desde la página de la iniciativa. `track` solo acepta `^initiative:[a-z0-9-]+$`;
+  otro valor se guarda como nulo sin perder el evento.
+- Aliados (`initiative.partner`): `url` con regex `^https?://`, que bloquea `javascript:`.
+
+---
+
 ## Rol BusinessOwner
 Rol personalizado creado manualmente en el panel: **Settings → Users & Permissions → Roles → BusinessOwner**
 

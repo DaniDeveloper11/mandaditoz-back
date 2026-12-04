@@ -1,0 +1,92 @@
+{
+  "kind": "collectionType",
+  "collectionName": "initiatives",
+  "info": {
+    "singularName": "initiative",
+    "pluralName": "initiatives",
+    "displayName": "Iniciativa",
+    "description": "Iniciativa de zona (p. ej. Conecta Valles): negocios de varios municipios que aceptan unos términos y el admin aprueba. Se captura SOLO desde el panel admin."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true,
+      "description": "Lo usa fijo la página del front (Conecta Valles = 'conecta-valles'). No puede coincidir con el slug de un municipio."
+    },
+    "tagline": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "description": {
+      "type": "richtext",
+      "maxLength": 10000
+    },
+    "coverPhoto": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "cities": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::city.city",
+      "inversedBy": "initiatives",
+      "description": "La zona: solo los negocios de estos municipios pueden adherirse"
+    },
+    "termsText": {
+      "type": "richtext",
+      "maxLength": 50000,
+      "description": "Términos y condiciones. Al cambiar el texto, la fecha, el hash y (si no la cambias tú) la versión se actualizan solos."
+    },
+    "termsVersion": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Versión vigente de los términos (p. ej. 2026-12). Si editas el texto y no la cambias, se genera sola (AAAA-MM-DD-hhmm)."
+    },
+    "termsUpdatedAt": {
+      "type": "datetime",
+      "description": "Lo llena el sistema al cambiar el texto de los términos"
+    },
+    "termsHash": {
+      "type": "string",
+      "maxLength": 64,
+      "private": true,
+      "description": "SHA-256 del texto vigente. Lo llena el sistema; cada aceptación guarda el hash del texto que se aceptó."
+    },
+    "partners": {
+      "type": "component",
+      "repeatable": true,
+      "component": "initiative.partner"
+    },
+    "initiativeStatus": {
+      "type": "enumeration",
+      "enum": ["draft", "published"],
+      "default": "draft",
+      "required": true,
+      "description": "El nombre lleva prefijo porque 'status' es reservado en Strapi 5"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

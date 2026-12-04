@@ -3,6 +3,7 @@
 const VALID_TYPES = ['profile_view', 'phone_click', 'whatsapp_click'];
 const SESSION_DEDUPE_WINDOW_MS = 30 * 60 * 1000; // 30 min
 const VALID_RANGES = { '7d': 7, '30d': 30, '90d': 90 };
+const SOURCE_RE = /^initiative:[a-z0-9-]{1,50}$/;
 
 module.exports = {
   /**
@@ -14,6 +15,11 @@ module.exports = {
     const type = String(body.type ?? '').trim();
     const businessDocumentId = String(body.business ?? body.businessDocumentId ?? '').trim();
     const sessionId = String(body.sessionId ?? '').trim().slice(0, 64);
+    // Origen de la visita, para medirle a los aliados de una iniciativa lo que
+    // les llega desde su página. Formato cerrado: lo que no encaje se ignora
+    // en vez de fallar, así un cliente viejo o un valor raro no pierde el evento.
+    const rawSource = String(body.source ?? '').trim();
+    const source = SOURCE_RE.test(rawSource) ? rawSource : null;
 
     if (!VALID_TYPES.includes(type)) return ctx.badRequest('Tipo de evento inválido');
     if (!businessDocumentId) return ctx.badRequest('business requerido');
@@ -48,6 +54,7 @@ module.exports = {
         business: businessDocumentId,
         type,
         sessionId,
+        source,
         occurredAt: now,
       },
     });

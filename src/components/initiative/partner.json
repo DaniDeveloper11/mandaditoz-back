@@ -1,0 +1,32 @@
+{
+  "collectionName": "components_initiative_partners",
+  "info": {
+    "displayName": "Aliado",
+    "icon": "handHeart",
+    "description": "Aliado que respalda una iniciativa (ayuntamiento, cámara de comercio, oficina de turismo...)"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "url": {
+      "type": "string",
+      "regex": "^https?:\\/\\/[^\\s]+\\.[^\\s]+$",
+      "description": "Solo http(s): la regex bloquea javascript: y otros esquemas"
+    },
+    "role": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Qué papel juega: 'Organiza', 'Respalda', 'Patrocina'"
+    }
+  }
+}

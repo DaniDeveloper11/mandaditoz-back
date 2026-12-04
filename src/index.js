@@ -18,6 +18,10 @@ const PUBLIC_PERMISSIONS = {
   // Cartelera del municipio. Solo lectura: la captura es exclusivamente del
   // panel admin, ningun rol tiene create/update/delete.
   'api::city-post.city-post': ['find', 'findOne'],
+  // Iniciativas de zona (Conecta Valles) y atractivos: solo lectura, se
+  // capturan en el panel. `members` y `terms` son rutas propias de initiative.
+  'api::initiative.initiative': ['find', 'findOne', 'members', 'terms'],
+  'api::attraction.attraction': ['find', 'findOne'],
   'api::neighborhood.neighborhood': ['find', 'findOne'],
   'api::photo.photo': ['find', 'findOne'],
   'api::menu-section.menu-section': ['find', 'findOne'],
@@ -67,6 +71,12 @@ const AUTHENTICATED_PERMISSIONS = {
   'api::category.category': ['find', 'findOne'],
   'api::city.city': ['find', 'findOne'],
   'api::city-post.city-post': ['find', 'findOne'],
+  'api::initiative.initiative': ['find', 'findOne', 'members', 'terms'],
+  'api::attraction.attraction': ['find', 'findOne'],
+  // Adhesión a iniciativas desde "Mis negocios". También aquí y no solo en
+  // BusinessOwner: los permisos no se heredan y un dueño puede seguir siendo
+  // Authenticated. El controller comprueba que el negocio sea suyo.
+  'api::initiative-membership.initiative-membership': ['mine', 'create', 'withdraw'],
   'api::state.state': ['find', 'findOne'],
   'api::neighborhood.neighborhood': ['find', 'findOne'],
   'api::tag.tag': ['find', 'findOne'],
@@ -89,6 +99,9 @@ const BUSINESS_OWNER_PERMISSIONS = {
   'api::category.category': ['find', 'findOne'],
   'api::city.city': ['find', 'findOne'],
   'api::city-post.city-post': ['find', 'findOne'],
+  'api::initiative.initiative': ['find', 'findOne', 'members', 'terms'],
+  'api::attraction.attraction': ['find', 'findOne'],
+  'api::initiative-membership.initiative-membership': ['mine', 'create', 'withdraw'],
   'api::neighborhood.neighborhood': ['find', 'findOne'],
   'api::tag.tag': ['find', 'findOne'],
   'api::photo.photo': ['create', 'update', 'delete', 'find', 'findOne'],
