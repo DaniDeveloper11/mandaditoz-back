@@ -128,7 +128,7 @@ export interface SharedGeo extends Struct.ComponentSchema {
     icon: 'map-pin';
   };
   attributes: {
-    lat: Schema.Attribute.Decimal &
+    lat: Schema.Attribute.Float &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMax<
         {
@@ -137,7 +137,7 @@ export interface SharedGeo extends Struct.ComponentSchema {
         },
         number
       >;
-    lng: Schema.Attribute.Decimal &
+    lng: Schema.Attribute.Float &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMax<
         {

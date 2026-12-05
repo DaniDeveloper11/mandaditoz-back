@@ -300,17 +300,22 @@ Reglas compartidas en `src/utils/initiatives.js`; correos en `src/utils/initiati
 - **Requisitos** (`checkRequirements`, no bloquean): descripción, logo o portada, ≥ 3 fotos
   aprobadas, horario (`hours` o `hoursText`), teléfono, `geo`.
 - **`/members`** acepta solo `?city=<slug>&category=<slug>&page=&pageSize=`; cualquier
-  `filters[...]` se ignora. Campos del negocio explícitos (nunca `owner`/`outreach*`/
-  `submitter*`). `meta` trae los municipios de la zona y las categorías presentes.
+  `filters[...]` se ignora. Campos del negocio explícitos, los que pinta la tarjeta (nombre,
+  logo, categoría, municipio, dirección, rating, `visibleInAllCities` para armar la URL);
+  nunca `owner`/`outreach*`/`submitter*`. `meta` trae los municipios de la zona y las categorías presentes.
 - **Insignia en la ficha**: la ficha no usa `findOne`, pide `find` con `filters[slug][$eq]`;
-  solo en ese caso `business.find` agrega `initiatives: [{ slug, name, logo }]`.
+  solo en ese caso `business.find` agrega `initiatives: [{ slug, name, logo }]`. Si la
+  consulta trae `fields` sin `initiatives` (la sonda del dispatcher `[city]/[slug].vue`,
+  que solo pregunta si existe el slug) no se calcula.
 - **Inversas privadas**: `business.initiativeMemberships` y `city.initiatives` son
   `private: true` (mismo motivo que `business.events`). `attraction.city`,
   `attraction.initiatives`, `membership.initiative` y `membership.acceptedBy` son
   **unidireccionales**: una inversa en `initiative` permitiría `?populate=attractions` con
   borradores. El populate de `initiatives` en atractivos se filtra a las publicadas.
 - `attraction` usa `addressText` (texto libre) y no `shared.address`, que exige calle.
-  `geo` (`shared.geo`) es la base del mapa futuro.
+  `geo` (`shared.geo`) es la base del mapa futuro. `lat`/`lng` son `float` (double
+  precision): como `decimal` Strapi crea numeric(10,2) y recortaba toda coordenada a ±1 km
+  (migración `009-geo-precision.sql`; lo ya recortado no se recupera).
 - `business-event.source` (p. ej. `initiative:conecta-valles`) mide lo que llega a cada
   negocio desde la página de la iniciativa. `track` solo acepta `^initiative:[a-z0-9-]+$`;
   otro valor se guarda como nulo sin perder el evento.

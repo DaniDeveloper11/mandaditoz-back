@@ -20,12 +20,15 @@ const PUBLIC_POPULATE = {
 const MEMBER_FIELDS = [
   'name', 'slug', 'shortDescription', 'logoUrl', 'coverPhotoUrl',
   'ratingAverage', 'ratingCount', 'reviewCount', 'isVerified', 'priceLevel', 'isMobile',
+  'visibleInAllCities',
 ];
 const MEMBER_POPULATE = {
   logo: true,
   coverPhoto: true,
   category: { fields: ['name', 'slug', 'icon', 'color'] },
   city: { fields: ['name', 'slug'] },
+  // Dirección pública de la ficha, para la tarjeta.
+  address: true,
 };
 
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;

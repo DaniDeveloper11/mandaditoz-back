@@ -72,7 +72,14 @@ module.exports = factories.createCoreController('api::business.business', ({ str
   // publicadas en las que el negocio sigue siendo elegible.
   async find(ctx) {
     const slugFilter = ctx.query.filters?.slug;
-    const isDetail = typeof slugFilter === 'string' || typeof slugFilter?.$eq === 'string';
+    // Una consulta con `fields` que no pide `initiatives` es una sonda (p. ej.
+    // el dispatcher de [city]/[slug].vue, que solo pregunta si existe el slug):
+    // no paga el cálculo.
+    const fields = ctx.query.fields;
+    const wantsInitiatives =
+      fields === undefined || [].concat(Object.values(fields ?? {})).flat().includes('initiatives');
+    const isDetail =
+      wantsInitiatives && (typeof slugFilter === 'string' || typeof slugFilter?.$eq === 'string');
     const response = await this.findListing(ctx);
     if (isDetail && Array.isArray(response?.data)) {
       for (const entity of response.data) {
