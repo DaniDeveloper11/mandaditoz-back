@@ -39,8 +39,7 @@ function arg(nombre, porDefecto = null) {
 const FLAG = (nombre) => process.argv.includes(`--${nombre}`);
 
 /**
- * Mismo orden de preferencia que el nodo de n8n en n8n/claim_outreach.json: se
- * busca el número que de verdad tenga WhatsApp antes que el "principal", porque
+ * Se busca el número que de verdad tenga WhatsApp antes que el "principal", porque
  * el enlace se manda por ahí.
  */
 function elegirTelefono(phones = []) {
@@ -195,8 +194,7 @@ async function run() {
       // NO usar `{ $ne: true }` ni `{ $eq: false }` aquí: la columna se agregó
       // después, así que las 400+ filas existentes están en NULL, y en SQL
       // `NULL != true` es NULL — o sea, se quedaban todas fuera y el script no
-      // devolvía nada. (El mismo error está en n8n/claim_outreach.json, que
-      // filtra por `outreachOptOut[$eq]=false`.)
+      // devolvía nada.
       $or: [{ outreachOptOut: { $null: true } }, { outreachOptOut: false }],
       ...(categoria ? { category: { slug: categoria } } : {}),
     },

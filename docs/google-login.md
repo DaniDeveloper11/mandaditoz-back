@@ -72,7 +72,7 @@ keytool -list -v -keystore ruta/al/release.keystore -alias TU_ALIAS | grep SHA1
 
 ## 4. Variables de entorno
 
-**`backend/.env`** (y las variables de Railway / del VPS):
+**`backend/.env`** (y las variables de Railway):
 ```
 GOOGLE_CLIENT_IDS=123456-xxxx.apps.googleusercontent.com
 ```
